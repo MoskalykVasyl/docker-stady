@@ -46,4 +46,10 @@ export class UsersController {
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.remove(id);
   }
+
+    // GET /health
+  @Get('health')
+  health() {
+    return { status: 'ok' };
+  }
 }
