@@ -1,0 +1,33 @@
+import { Controller, Get, Param } from '@nestjs/common';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
+
+const DATA_DIR = join(process.cwd(), 'data');
+const COUNTER_FILE = join(DATA_DIR, 'counter.txt');
+
+@Controller()
+export class AppController {
+  // GET /
+  @Get()
+  hello() {
+    return { message: 'Привіт з NestJS! v2' };
+  }
+
+  // GET /hello/:name
+  @Get('hello/:name')
+  helloName(@Param('name') name: string) {
+    return { message: `Привіт, ${name}!` };
+  }
+
+    // GET /counter
+  @Get('counter')
+  counter() {
+    mkdirSync(DATA_DIR, { recursive: true });
+    const current = existsSync(COUNTER_FILE)
+      ? Number(readFileSync(COUNTER_FILE, 'utf8'))
+      : 0;
+    const visits = current + 1;
+    writeFileSync(COUNTER_FILE, String(visits));
+    return { visits, file: COUNTER_FILE };
+  }
+}
