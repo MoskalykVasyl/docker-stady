@@ -14,5 +14,5 @@
     "watchFile": "dynamicPriorityPolling",
     "watchDirectory": "dynamicPriorityPolling"
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }
