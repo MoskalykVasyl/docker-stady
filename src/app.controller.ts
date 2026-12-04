@@ -36,4 +36,10 @@ export class AppController {
   health() {
     return { status: 'ok' };
   }
+
+  //only for testing purpose
+  @Get('health2')
+  health2() {
+    return { status: 'ok' };
+  }
 }
