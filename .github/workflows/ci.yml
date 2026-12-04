@@ -34,7 +34,7 @@ jobs:
 
       - name: Build
         run: npm run build
-    docker:
+  docker:
     name: Build Docker image
     needs: check
     runs-on: ubuntu-latest
