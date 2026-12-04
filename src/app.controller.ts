@@ -16,7 +16,7 @@ export class AppController {
   // GET /hello/:name
   @Get('hello/:name')
   helloName(@Param('name') name: string) {
-    return { message: `Привет, ${name}!` };
+    return { message: `Привіт, ${name}!` };
   }
 
     // GET /counter
