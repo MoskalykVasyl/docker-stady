@@ -30,4 +30,10 @@ export class AppController {
     writeFileSync(COUNTER_FILE, String(visits));
     return { visits, file: COUNTER_FILE };
   }
+
+   // GET /health
+  @Get('health')
+  health() {
+    return { status: 'ok' };
+  }
 }

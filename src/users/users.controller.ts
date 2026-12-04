@@ -47,9 +47,5 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-    // GET /health
-  @Get('health')
-  health() {
-    return { status: 'ok' };
-  }
+   
 }
