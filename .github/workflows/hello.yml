@@ -1,0 +1,17 @@
+name: Hello
+
+on: push
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Привіт з CI! Гілка ${{ github.ref_name }}"
+
+      - name: Show environment
+        run: |
+          uname -a
+          node -v
+          pwd
+          ls -la
