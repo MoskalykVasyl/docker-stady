@@ -3,12 +3,12 @@
     "module": "commonjs",
     "target": "ES2021",
     "outDir": "./dist",
-    "rootDir": "./src",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "strict": true
+    "strict": true,
+     "types": ["node", "jest"]
   },
   "watchOptions": {
     "watchFile": "dynamicPriorityPolling",
