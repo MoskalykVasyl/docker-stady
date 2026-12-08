@@ -10,7 +10,7 @@ export class AppController {
   // GET /
   @Get()
   hello() {
-    return { message: 'Привіт з NestJS! v2' };
+    return { message: 'Привіт з NestJS! v3' };
   }
 
   // GET /hello/:name
