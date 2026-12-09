@@ -18,6 +18,9 @@ COPY --from=build /app/dist ./dist
 
 RUN mkdir -p /app/data && chown node:node /app/data
 
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

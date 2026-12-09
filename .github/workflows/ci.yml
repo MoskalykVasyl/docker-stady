@@ -73,7 +73,7 @@ jobs:
         run: npm ci
 
       - name: Integration tests
-        run: npm run test:int  
+        run: npm run test:int
   docker:
     name: Build Docker image
     needs: [check, integration]
@@ -115,3 +115,42 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: |
+            APP_VERSION=${{github.sha}}
+  deploy:
+    name: Deploy to Render
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+
+    steps:
+      - name: Trigger deploy on Render
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
+          echo "Deploying $IMAGE"
+          ENCODED=$(jq -rn --arg v "$IMAGE" '$v|@uri')
+          curl --fail-with-body -sS -X POST "${DEPLOY_HOOK_URL}&imgURL=${ENCODED}"
+
+      - name: Wait for the new version to go live
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in $(seq 1 60); do
+            LIVE=$(curl -fsS --max-time 10 "$APP_URL/health" | jq -r '.version' 2>/dev/null || echo "unreachable")
+            echo "Attempt $i: live version = $LIVE"
+            if [ "$LIVE" = "$GITHUB_SHA" ]; then
+              echo "✅ Version $GITHUB_SHA is live"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "❌ New version did not go live within 10 minutes"
+          exit 1
