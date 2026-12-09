@@ -34,12 +34,8 @@ export class AppController {
    // GET /health
   @Get('health')
   health() {
-    return { status: 'ok' };
+    return { status: 'ok', version: process.env.APP_VERSION || 'dev' };
   }
 
-  //only for testing purpose
-  @Get('health2')
-  health2() {
-    return { status: 'ok' };
-  }
+  
 }

@@ -18,6 +18,6 @@ describe('AppController', () => {
   });
 
   it('health() повертає status: ok', () => {
-    expect(controller.health()).toEqual({ status: 'ok' });
+    expect(controller.health()).toMatchObject({ status: 'ok' });
   });
 });

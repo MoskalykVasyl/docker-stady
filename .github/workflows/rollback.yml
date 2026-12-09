@@ -1,0 +1,68 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Commit SHA to roll back to (at least 7 characters)'
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Roll back production
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check that the image exists
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          if [[ ! "$INPUT_SHA" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "❌ '$INPUT_SHA' is not a commit SHA"
+            exit 1
+          fi
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${INPUT_SHA::7}"
+          docker manifest inspect "$IMAGE" > /dev/null
+          echo "Found $IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Trigger deploy on Render
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          ENCODED=$(jq -rn --arg v "$IMAGE" '$v|@uri')
+          curl --fail-with-body -sS -X POST "${DEPLOY_HOOK_URL}&imgURL=${ENCODED}"
+
+      - name: Wait for the old version to go live
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            LIVE=$(curl -fsS --max-time 10 "$APP_URL/health" | jq -r '.version' 2>/dev/null || echo "unreachable")
+            echo "Attempt $i: live version = $LIVE"
+            if [[ "$LIVE" == "$INPUT_SHA"* ]]; then
+              echo "✅ Rolled back to $LIVE"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "❌ Rollback did not go live within 10 minutes"
+          exit 1
